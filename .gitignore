@@ -1,0 +1,6 @@
+.env
+__pycache__/
+qdrant_storage/
+node_modules/
+pdf_file_test - Copia (2)/
+db.jsonl

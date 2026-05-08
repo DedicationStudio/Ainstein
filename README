@@ -1,0 +1,118 @@
+Questo progetto è un sistema AI per l’analisi automatica di documenti PDF e immagini estratte, con l’obiettivo di trasformare contenuti statici in una base di conoscenza interrogabile da AI.
+
+Il sistema estrae immagini dai PDF, le analizza tramite AI (Gemini), genera descrizioni strutturate e costruisce un database incrementale utilizzabile da chatbot o applicazioni web.
+
+Architettura del sistema
+
+Il progetto è composto da due macro moduli:
+
+1. ackend AI (Node.js + Python pipeline)
+
+Responsabile di:
+
+Estrazione immagini dai PDF (Python)
+Serializzazione in JSONL
+Analisi immagini tramite Google Gemini API
+Generazione di un database AI strutturato (ImageDB.jsonl)
+Sistema incrementale (non rielabora dati già processati)
+Flusso dati
+
+PDF → Python extractor → image.jsonl → Node AI engine → ImageDB.jsonl → Chat / AI system
+
+2. Frontend / WordPress Integration
+
+Un plugin WordPress consente di:
+
+Integrare una chat AI sul sito
+Gestire utenti e permessi (ruoli WP)
+Collegarsi al backend AI
+Utilizzare il database generato per risposte contestuali
+Eventuale sistema token o limiti utilizzo
+
+
+Installazione
+
+
+1. Requisiti
+Node.js 18+
+Python 3.10+
+Account Google Cloud con API Gemini attiva
+WordPress installato
+PHP 8+
+
+
+2. Setup Backend AI
+Installazione dipendenze Node
+npm install
+Configurazione env
+
+Crea file .env:
+
+GOOGLE_CLOUD_API_KEY=your_api_key_here
+
+
+3. Estrazione immagini da PDF (Python)
+
+Eseguire lo script Python che genera:
+
+image.jsonl
+output_images/
+
+Formato:
+
+{"pdf": "file.pdf", "page": 3, "image": "./output_images/img_3.png"}
+
+
+4. Avvio AI processor
+
+Eseguire:
+
+node index.js
+Cosa succede:
+legge image.jsonl
+verifica immagini già processate
+invia immagini a Gemini AI
+genera descrizioni strutturate
+salva tutto in ImageDB.jsonl
+
+
+5. WordPress Integration
+Installazione plugin
+Copia il plugin nella cartella:
+/wp-content/plugins/ai-chatbot/
+Attiva da pannello WordPress
+Funzionalità plugin
+Chat AI integrata nel sito
+Collegamento API al backend Node
+Sistema utenti (ruoli: admin / staff / user)
+Gestione conversazioni
+Possibile sistema token/limiti utilizzo
+Configurazione API backend
+
+Nel plugin WordPress:
+
+define('AI_BACKEND_URL', 'http://localhost:3000');
+
+Endpoint tipico:
+
+POST /chat
+🧠 Funzionamento AI
+
+Il sistema utilizza:
+
+Google Gemini 2.5 Flash
+Prompt strutturati per OCR + analisi semantica
+Estrazione concetti chiave
+Trasformazione immagini → conoscenza testuale
+📊 Output finale
+
+Ogni immagine genera un record:
+
+{
+  "id": "hash",
+  "pdf": "file.pdf",
+  "page": 5,
+  "image": "./output_images/img.png",
+  "description": "...analisi AI...",
+  "type": "image_ai"
+}
